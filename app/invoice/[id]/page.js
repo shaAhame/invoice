@@ -84,7 +84,9 @@ export default async function InvoiceViewPage({ params }) {
                 <tr key={i}>
                   <td style={td}>
                     {it.description}
-                    {it.serialNo && <div style={{ fontSize: 11, color: "#666" }}>S/N: {it.serialNo}</div>}
+                    {it.serialNo && it.serialNo.split("\n").map((sn, k) => (
+                      <div key={k} style={{ fontSize: 11, color: "#666" }}>S/N: {sn}</div>
+                    ))}
                   </td>
                   <td style={td}>{it.qty}</td>
                   <td style={td}>{money(it.unitPrice)}</td>

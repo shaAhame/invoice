@@ -225,11 +225,12 @@ export default function NewInvoiceForm({ isAdmin, lockedBranchKey }) {
                 <tr key={r.id}>
                   <td style={td}>
                     <input style={cellInput} value={r.description} onChange={(e) => updateItem(r.id, "description", e.target.value)} placeholder="Item name" />
-                    <input
-                      style={{ ...cellInput, marginTop: 4, fontSize: 12, color: "#555" }}
+                    <textarea
+                      rows={Math.max(2, (r.serialNo || "").split("\n").length)}
+                      style={{ ...cellInput, marginTop: 4, fontSize: 12, color: "#555", resize: "vertical" }}
                       value={r.serialNo}
                       onChange={(e) => updateItem(r.id, "serialNo", e.target.value)}
-                      placeholder="Serial / IMEI No. (optional)"
+                      placeholder={"Serial / IMEI Nos. (optional)\nOne per line"}
                     />
                   </td>
                   <td style={td}><input style={{ ...cellInput, width: 60 }} type="text" inputMode="numeric" value={r.qty} onChange={(e) => updateItem(r.id, "qty", e.target.value)} /></td>
