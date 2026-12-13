@@ -37,6 +37,7 @@ export async function PUT(req, { params }) {
 
     const body = await req.json();
     const {
+      invoiceNo,
       purchaserName,
       purchaserAddress,
       purchaserTp,
@@ -51,6 +52,13 @@ export async function PUT(req, { params }) {
       return NextResponse.json({ error: "No items provided" }, { status: 400 });
     }
 
+    // Invoice number is editable; if left out, keep the existing one.
+    const newInvoiceNo =
+      invoiceNo === undefined ? existing.invoice_no : String(invoiceNo).trim().slice(0, 50);
+    if (!newInvoiceNo) {
+      return NextResponse.json({ error: "Invoice number can't be empty" }, { status: 400 });
+    }
+
     // Recompute everything server-side, same logic as creating an invoice.
     const computedItems = computeItems(
       items.map((it) => ({ ...it, description: String(it.description || "").slice(0, 300) }))
@@ -60,6 +68,7 @@ export async function PUT(req, { params }) {
     });
 
     const saved = await updateInvoice(params.id, {
+      invoiceNo: newInvoiceNo,
       purchaserName: purchaserName || "",
       purchaserAddress: purchaserAddress || "",
       purchaserTp: purchaserTp || "",
@@ -77,6 +86,12 @@ export async function PUT(req, { params }) {
 
     return NextResponse.json({ invoice: saved });
   } catch (err) {
+    if (err && err.code === "23505") {
+      return NextResponse.json(
+        { error: "That invoice number is already used by another invoice. Choose a different number." },
+        { status: 409 }
+      );
+    }
     console.error(err);
     return NextResponse.json({ error: err.message || "Something went wrong" }, { status: 500 });
   }

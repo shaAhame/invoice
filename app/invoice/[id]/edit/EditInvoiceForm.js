@@ -124,6 +124,10 @@ export default function EditInvoiceForm() {
 
   const handleSubmit = async () => {
     setError("");
+    if (!invoiceNo.trim()) {
+      setError("Invoice number can't be empty.");
+      return;
+    }
     const validItems = rows.filter((r) => r.description.trim() && r.qty > 0 && r.unitPrice > 0);
     if (validItems.length === 0) {
       setError("Add at least one item with a description, quantity and price.");
@@ -135,6 +139,7 @@ export default function EditInvoiceForm() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          invoiceNo,
           purchaserName,
           purchaserAddress,
           purchaserTp,
@@ -165,8 +170,13 @@ export default function EditInvoiceForm() {
       </div>
 
       <p style={{ fontSize: 13, color: "#666", marginBottom: 14 }}>
-        Branch and invoice number can't be changed here — only the customer details, items and totals.
+        The branch can't be changed here. You can change the invoice number, customer details, items and totals.
       </p>
+
+      <div style={card}>
+        <label style={label}>Invoice Number</label>
+        <input style={input} value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="e.g. 26DEC-IDPR-00150" />
+      </div>
 
       <div className="responsive-grid" style={{ ...card, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <div>
